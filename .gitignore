@@ -1,0 +1,22 @@
+# Dependencies
+node_modules/
+
+# Build & packaging outputs
+dist/
+release/
+cyberpanel-paket/
+ajanda-cyberpanel.zip
+
+# Local Windows shortcut (contains machine-specific absolute path)
+Ajanda.lnk
+
+# Self-hosted server secrets & live data
+server/config.php
+server/data/
+
+# Logs & OS files
+*.log
+.DS_Store
+Thumbs.db
+.env
+.env.local

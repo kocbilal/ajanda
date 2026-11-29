@@ -1,0 +1,5 @@
+RewriteEngine On
+
+# Veri klasoru ve config dosyasina dogrudan tarayici erisimini engelle (OpenLiteSpeed & Apache uyumlu)
+RewriteRule ^data(/|$) - [F,L]
+RewriteRule ^config\.php$ - [F,L]
