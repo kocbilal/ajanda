@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { CalendarDays, Check, Flag, Plus, StickyNote, Tag } from 'lucide-react';
+import { CalendarDays, Check, Flag, Hourglass, Plus, StickyNote, Tag, X } from 'lucide-react';
 import { AddItemParams } from '../hooks/useAgenda';
 import { Category } from '../types/agenda';
 import {
@@ -37,8 +37,10 @@ export const QuickAdd: React.FC<QuickAddProps> = ({
   const [categoryId, setCategoryId] = useState<string | null>(defaultCategoryId);
   const [asCompleted, setAsCompleted] = useState(dayRelation === 'past');
   const [targetDate, setTargetDate] = useState(viewDate);
+  const [deadlineDate, setDeadlineDate] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
   const [dateMenuOpen, setDateMenuOpen] = useState(false);
+  const [deadlineMenuOpen, setDeadlineMenuOpen] = useState(false);
   const [catMenuOpen, setCatMenuOpen] = useState(false);
   const [quickCatName, setQuickCatName] = useState('');
 
@@ -57,6 +59,7 @@ export const QuickAdd: React.FC<QuickAddProps> = ({
     const handleOutside = (e: MouseEvent) => {
       if (cardRef.current && !cardRef.current.contains(e.target as Node)) {
         setDateMenuOpen(false);
+        setDeadlineMenuOpen(false);
         setCatMenuOpen(false);
         if (!title.trim() && !note.trim()) {
           setExpanded(false);
@@ -76,14 +79,17 @@ export const QuickAdd: React.FC<QuickAddProps> = ({
       note: showNote ? note : undefined,
       categoryId,
       scheduledDate: targetDate,
+      deadlineDate,
       asCompleted,
       flagged,
     });
     setTitle('');
     setNote('');
     setFlagged(false);
+    setDeadlineDate(null);
     setShowNote(false);
     setDateMenuOpen(false);
+    setDeadlineMenuOpen(false);
     setCatMenuOpen(false);
     setTargetDate(viewDate);
     inputRef.current?.focus();
@@ -157,6 +163,7 @@ export const QuickAdd: React.FC<QuickAddProps> = ({
               setShowNote(false);
               setExpanded(false);
               setDateMenuOpen(false);
+              setDeadlineMenuOpen(false);
               setCatMenuOpen(false);
               inputRef.current?.blur();
             }
@@ -200,6 +207,7 @@ export const QuickAdd: React.FC<QuickAddProps> = ({
                   className={`tool-chip ${isCustomFuture ? 'is-accent' : ''}`}
                   onClick={() => {
                     setDateMenuOpen((v) => !v);
+                    setDeadlineMenuOpen(false);
                     setCatMenuOpen(false);
                   }}
                   title="Tarih seç (ileri tarihli görev ekle)"
@@ -261,6 +269,103 @@ export const QuickAdd: React.FC<QuickAddProps> = ({
                 )}
               </div>
 
+              {/* Deadline Picker Chip */}
+              <div className="date-chip-wrap">
+                <button
+                  type="button"
+                  className={`tool-chip ${deadlineDate ? 'is-deadline' : ''}`}
+                  onClick={() => {
+                    setDeadlineMenuOpen((v) => !v);
+                    setDateMenuOpen(false);
+                    setCatMenuOpen(false);
+                  }}
+                  title="Son teslim tarihi (Deadline) belirle"
+                >
+                  <Hourglass size={11.5} strokeWidth={2.1} />
+                  <span>{deadlineDate ? `Son: ${formatShortDayMonth(deadlineDate)}` : 'Deadline'}</span>
+                </button>
+
+                {deadlineMenuOpen && (
+                  <div className="mini-dropdown">
+                    <button
+                      type="button"
+                      className={`dropdown-item ${deadlineDate === todayKey ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setDeadlineDate(todayKey);
+                        setDeadlineMenuOpen(false);
+                      }}
+                    >
+                      <span>Bugün</span>
+                      <span className="dropdown-meta">{formatShortDayMonth(todayKey)}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`dropdown-item ${deadlineDate === tomorrowKey ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setDeadlineDate(tomorrowKey);
+                        setDeadlineMenuOpen(false);
+                      }}
+                    >
+                      <span>Yarın</span>
+                      <span className="dropdown-meta">{formatShortDayMonth(tomorrowKey)}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`dropdown-item ${deadlineDate === addDays(todayKey, 3) ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setDeadlineDate(addDays(todayKey, 3));
+                        setDeadlineMenuOpen(false);
+                      }}
+                    >
+                      <span>3 gün sonra</span>
+                      <span className="dropdown-meta">{formatShortDayMonth(addDays(todayKey, 3))}</span>
+                    </button>
+                    <button
+                      type="button"
+                      className={`dropdown-item ${deadlineDate === addDays(todayKey, 7) ? 'is-active' : ''}`}
+                      onClick={() => {
+                        setDeadlineDate(addDays(todayKey, 7));
+                        setDeadlineMenuOpen(false);
+                      }}
+                    >
+                      <span>1 hafta sonra</span>
+                      <span className="dropdown-meta">{formatShortDayMonth(addDays(todayKey, 7))}</span>
+                    </button>
+                    <div className="dropdown-divider" />
+                    <label className="dropdown-date-picker">
+                      <span>Son gün...</span>
+                      <input
+                        type="date"
+                        value={deadlineDate ?? todayKey}
+                        onChange={(e) => {
+                          if (e.target.value) {
+                            setDeadlineDate(e.target.value);
+                            setDeadlineMenuOpen(false);
+                          }
+                        }}
+                      />
+                    </label>
+                    {deadlineDate && (
+                      <>
+                        <div className="dropdown-divider" />
+                        <button
+                          type="button"
+                          className="dropdown-item is-danger-text"
+                          onClick={() => {
+                            setDeadlineDate(null);
+                            setDeadlineMenuOpen(false);
+                          }}
+                        >
+                          <span className="dropdown-icon-label">
+                            <X size={12} /> Deadline kaldır
+                          </span>
+                        </button>
+                      </>
+                    )}
+                  </div>
+                )}
+              </div>
+
               {/* Category Picker Chip */}
               <div className="date-chip-wrap">
                 <button
@@ -269,6 +374,7 @@ export const QuickAdd: React.FC<QuickAddProps> = ({
                   onClick={() => {
                     setCatMenuOpen((v) => !v);
                     setDateMenuOpen(false);
+                    setDeadlineMenuOpen(false);
                   }}
                   style={
                     selectedCategory

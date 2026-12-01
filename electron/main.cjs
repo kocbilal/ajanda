@@ -175,6 +175,7 @@ function createWindow() {
     y: state.y,
     minWidth: 360,
     minHeight: isCompactMode ? COMPACT_HEIGHT : MIN_EXPANDED_HEIGHT,
+    icon: path.join(__dirname, '..', 'build', 'icon.ico'),
     frame: false,
     titleBarStyle: 'hidden',
     backgroundColor: nativeTheme.shouldUseDarkColors ? '#1c1c1e' : '#f5f5f7',

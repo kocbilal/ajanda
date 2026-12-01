@@ -9,9 +9,19 @@ Apple tarzı modern, minimal ve kompakt **günlük ajanda & iş takip uygulamas�
 
 ---
 
+## Hızlı İndirme (Windows)
+
+Geliştirici araçları kurmadan doğrudan kullanmak için **[GitHub Releases](https://github.com/kocbilal/ajanda/releases/latest)** sayfasından indirebilirsin:
+
+- **`Ajanda-Setup-1.1.0.exe`** — Standart Windows kurulum dosyası (Masaüstü ve Başlat Menüsü kısayolu oluşturur).
+- **`Ajanda-Portable-1.1.0.exe`** — Kurulumsuz taşınabilir sürüm (çift tıkla, hemen kullan).
+
+---
+
 ## Öne Çıkan Özellikler
 
 - **Otomatik Gün Devri & Gecikme Sayacı:** Yeni güne geçildiğinde (gece yarısı uygulama açıkken bile) önceki günlerden tamamlanmamış işler otomatik olarak bugüne aktarılır; kaç gündür geciktiği (`1 gün gecikti`, `4 gün gecikti`) ve aradaki tüm günlerin geçmişi eksiksiz görünür.
+- **Son Tarih (Deadline) ve Kalan Süre:** İşlere bitmesi gereken son günü ekleyebilirsin; deadline atanmış işlerde geçen süre yerine **kalan süre** (`5 gün kaldı`, `Yarın son gün`, `Bugün son gün` veya süre geçtiyse `Son tarih 2g geçti`) renk kodlu olarak gösterilir.
 - **Tek Tıkla Ertesi Güne Gönder (`→`):** Bugün yapmayacağın maddeleri tek tıkla ertesi güne erteleyerek bugünkü listeni sade tut; geçmişten gelen işlerin orijinal tarihi ve gecikme geçmişi kaybolmaz.
 - **Dikey Tarihli İlerleme Zaman Çizelgesi (Timeline):** Her maddenin içine tarihli detay/ilerleme notları eklenebilir; madde genişletildiğinde o işin gün gün ilerleyişi dikey bir zaman çizelgesi olarak görünür.
 - **Kompakt Dashboard Widget Modu & Her Zaman Üstte Tut (Pin):** Windows masaüstünde üstteki yukarı/aşağı okla (`D`) uygulama akıcı bir animasyonla 142px'lik minimal bir dashboard çubuğuna küçülür; günlük ilerleme halkası ve en öncelikli görevi anlık takip edebilirsin.

@@ -42,6 +42,7 @@ export interface AddItemParams {
   note?: string;
   categoryId?: string | null;
   scheduledDate: string;
+  deadlineDate?: string | null;
   asCompleted?: boolean;
   flagged?: boolean;
 }
@@ -587,6 +588,7 @@ export function useAgenda() {
       note,
       categoryId = null,
       scheduledDate,
+      deadlineDate = null,
       asCompleted = false,
       flagged = false,
     }: AddItemParams) => {
@@ -613,6 +615,7 @@ export function useAgenda() {
         notes: initialNotes,
         categoryId: categoryId ?? null,
         scheduledDate,
+        deadlineDate: deadlineDate || null,
         createdDate: todayKeyRef.current,
         completedDate: asCompleted ? scheduledDate : null,
         completedAt: asCompleted ? nowIso : null,
@@ -691,7 +694,9 @@ export function useAgenda() {
   const updateItem = useCallback(
     (
       id: string,
-      patch: Partial<Pick<AgendaItem, 'title' | 'flagged' | 'scheduledDate' | 'categoryId'>>
+      patch: Partial<
+        Pick<AgendaItem, 'title' | 'flagged' | 'scheduledDate' | 'deadlineDate' | 'categoryId'>
+      >
     ) => {
       const nowIso = new Date().toISOString();
       setItems((prev) =>

@@ -1,7 +1,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import { Calendar, CheckCircle2, Clock, Search, X } from 'lucide-react';
 import { AgendaItem, Category } from '../types/agenda';
-import { diffDays, formatShortDayMonth } from '../utils/date';
+import { diffDays, formatShortDayMonth, getDeadlineInfo } from '../utils/date';
 
 type FilterTab = 'all' | 'overdue' | 'upcoming' | 'completed';
 
@@ -179,6 +179,10 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                 item.completedDate === null && Boolean(item.deferredUntil && item.deferredUntil > todayKey);
               const isOverdue =
                 item.completedDate === null && !isDeferredFuture && item.scheduledDate < todayKey;
+              const deadlineInfo =
+                item.completedDate === null && item.deadlineDate
+                  ? getDeadlineInfo(item.deadlineDate, todayKey)
+                  : null;
               const delay = isOverdue ? diffDays(todayKey, item.scheduledDate) : 0;
               const cat = item.categoryId ? categoryMap.get(item.categoryId) : undefined;
               const lastNote =
@@ -222,7 +226,11 @@ export const SearchOverlay: React.FC<SearchOverlayProps> = ({
                   </span>
 
                   <span className="search-result-meta">
-                    {isOverdue ? (
+                    {deadlineInfo ? (
+                      <span className={`deadline-mini is-${deadlineInfo.urgency}`}>
+                        {deadlineInfo.shortLabel}
+                      </span>
+                    ) : isOverdue ? (
                       <span className={`delay-mini ${delay >= 3 ? 'is-severe' : ''}`}>
                         {delay}g gecikti
                       </span>

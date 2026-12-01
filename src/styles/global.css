@@ -2913,3 +2913,77 @@ kbd {
     display: none;
   }
 }
+
+/* =========================================================
+   Deadline Badges & Picker Styles
+   ========================================================= */
+.tool-chip.is-deadline {
+  background: var(--accent-soft);
+  color: var(--accent);
+  font-weight: 600;
+}
+
+.row-action-btn.is-deadline-active {
+  color: var(--accent);
+}
+
+.dropdown-item.is-danger-text {
+  color: var(--red);
+}
+
+.dropdown-item.is-danger-text:hover {
+  background: var(--red-soft);
+}
+
+.deadline-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 3.5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 1.5px 6.5px;
+  border-radius: 5px;
+  letter-spacing: -0.01em;
+}
+
+.deadline-badge.is-calm {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.deadline-badge.is-soon {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.deadline-badge.is-urgent {
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.deadline-mini {
+  display: inline-flex;
+  align-items: center;
+  gap: 2.5px;
+  font-size: 10.5px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  padding: 1.5px 6px;
+  border-radius: 5px;
+}
+
+.deadline-mini.is-calm {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.deadline-mini.is-soon {
+  background: var(--amber-soft);
+  color: var(--amber);
+}
+
+.deadline-mini.is-urgent {
+  background: var(--red-soft);
+  color: var(--red);
+}

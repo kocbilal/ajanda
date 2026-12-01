@@ -167,3 +167,53 @@ export function getNextMonday(todayKey: string): string {
   const daysUntilMon = day === 0 ? 1 : 8 - day;
   return addDays(todayKey, daysUntilMon);
 }
+
+export interface DeadlineInfo {
+  remainingDays: number;
+  label: string;
+  shortLabel: string;
+  urgency: 'calm' | 'soon' | 'urgent';
+}
+
+export function getDeadlineInfo(deadlineDate: string, refDate: string): DeadlineInfo {
+  const remainingDays = diffDays(deadlineDate, refDate);
+  if (remainingDays > 2) {
+    return {
+      remainingDays,
+      label: `${remainingDays} gün kaldı`,
+      shortLabel: `${remainingDays}g kaldı`,
+      urgency: 'calm',
+    };
+  }
+  if (remainingDays === 2) {
+    return {
+      remainingDays,
+      label: '2 gün kaldı',
+      shortLabel: '2g kaldı',
+      urgency: 'soon',
+    };
+  }
+  if (remainingDays === 1) {
+    return {
+      remainingDays,
+      label: 'Yarın son gün',
+      shortLabel: 'Yarın son',
+      urgency: 'soon',
+    };
+  }
+  if (remainingDays === 0) {
+    return {
+      remainingDays,
+      label: 'Bugün son gün',
+      shortLabel: 'Son gün',
+      urgency: 'urgent',
+    };
+  }
+  const late = Math.abs(remainingDays);
+  return {
+    remainingDays,
+    label: `Son tarih ${late}g geçti`,
+    shortLabel: `${late}g geçti`,
+    urgency: 'urgent',
+  };
+}

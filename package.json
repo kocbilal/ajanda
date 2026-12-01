@@ -1,6 +1,7 @@
 {
   "name": "ajanda",
-  "version": "1.0.0",
+  "version": "1.1.0",
+  "author": "kocbilal",
   "description": "Apple tarzı modern, minimal ve kompakt günlük ajanda uygulaması",
   "main": "electron/main.cjs",
   "scripts": {
@@ -36,24 +37,46 @@
     ]
   },
   "build": {
-    "appId": "com.ajanda.desktop",
+    "appId": "com.kocbilal.ajanda",
     "productName": "Ajanda",
     "directories": {
       "output": "release"
     },
     "files": [
       "dist/**/*",
-      "electron/**/*"
+      "electron/**/*",
+      "build/icon.ico"
     ],
     "win": {
+      "icon": "build/icon.ico",
+      "signAndEditExecutable": false,
       "target": [
-        "nsis",
-        "portable"
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
       ]
     },
     "nsis": {
       "oneClick": false,
-      "allowToChangeInstallationDirectory": true
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Ajanda",
+      "installerIcon": "build/icon.ico",
+      "uninstallerIcon": "build/icon.ico",
+      "artifactName": "Ajanda-Setup-${version}.exe"
+    },
+    "portable": {
+      "artifactName": "Ajanda-Portable-${version}.exe"
     }
   }
 }

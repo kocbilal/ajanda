@@ -1,7 +1,7 @@
 import React from 'react';
-import { Check, CheckCircle2, Clock, Plus } from 'lucide-react';
+import { Check, CheckCircle2, Clock, Hourglass, Plus } from 'lucide-react';
 import { AgendaItem, Category } from '../types/agenda';
-import { diffDays } from '../utils/date';
+import { diffDays, getDeadlineInfo } from '../utils/date';
 
 interface CompactDashboardProps {
   todayKey: string;
@@ -36,8 +36,11 @@ export const CompactDashboard: React.FC<CompactDashboardProps> = ({
 
   // Pick top urgent task to surface on the floating dashboard
   const nextTask = overdue[0] ?? pending[0] ?? null;
+  const nextDeadline = nextTask?.deadlineDate
+    ? getDeadlineInfo(nextTask.deadlineDate, todayKey)
+    : null;
   const nextDelay =
-    nextTask && nextTask.scheduledDate < todayKey
+    nextTask && !nextDeadline && nextTask.scheduledDate < todayKey
       ? diffDays(todayKey, nextTask.scheduledDate)
       : 0;
   const nextCat = nextTask?.categoryId ? categoryMap.get(nextTask.categoryId) : undefined;
@@ -111,10 +114,16 @@ export const CompactDashboard: React.FC<CompactDashboardProps> = ({
             <button type="button" className="dash-next-content" onClick={onExpand}>
               <span className="dash-next-title">{nextTask.title}</span>
               <span className="dash-next-meta">
-                {nextDelay > 0 && (
-                  <span className={`delay-mini ${nextDelay >= 3 ? 'is-severe' : ''}`}>
-                    <Clock size={9} strokeWidth={2.5} /> {nextDelay}g
+                {nextDeadline ? (
+                  <span className={`deadline-mini is-${nextDeadline.urgency}`}>
+                    <Hourglass size={9} strokeWidth={2.5} /> {nextDeadline.shortLabel}
                   </span>
+                ) : (
+                  nextDelay > 0 && (
+                    <span className={`delay-mini ${nextDelay >= 3 ? 'is-severe' : ''}`}>
+                      <Clock size={9} strokeWidth={2.5} /> {nextDelay}g
+                    </span>
+                  )
                 )}
                 {nextCat && (
                   <span className="dash-cat-dot" style={{ background: nextCat.color }} title={nextCat.name} />

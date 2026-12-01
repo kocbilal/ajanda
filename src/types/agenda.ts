@@ -25,6 +25,8 @@ export interface AgendaItem {
   categoryId?: string | null;
   /** The target/scheduled date (YYYY-MM-DD) when the item belongs on the agenda. */
   scheduledDate: string;
+  /** Optional deadline / due date (YYYY-MM-DD). When set, remaining days are shown instead of elapsed delay. */
+  deadlineDate?: string | null;
   /** Original creation date (YYYY-MM-DD). */
   createdDate: string;
   /** If an overdue item was postponed/snoozed, the date from which it is hidden (YYYY-MM-DD). */

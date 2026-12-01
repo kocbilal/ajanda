@@ -8,6 +8,7 @@ import {
   ChevronRight,
   Clock,
   Flag,
+  Hourglass,
   MessageSquarePlus,
   SendHorizontal,
   Tag,
@@ -21,6 +22,7 @@ import {
   formatFullDate,
   formatShortDayMonth,
   formatTimeFromISO,
+  getDeadlineInfo,
   getNextMonday,
 } from '../utils/date';
 
@@ -34,7 +36,9 @@ interface TaskItemProps {
   onToggleComplete: (id: string) => void;
   onUpdate: (
     id: string,
-    patch: Partial<Pick<AgendaItem, 'title' | 'flagged' | 'scheduledDate' | 'categoryId'>>
+    patch: Partial<
+      Pick<AgendaItem, 'title' | 'flagged' | 'scheduledDate' | 'deadlineDate' | 'categoryId'>
+    >
   ) => void;
   onAddNote: (itemId: string, text: string, dateKey?: string) => void;
   onUpdateNote: (itemId: string, noteId: string, text: string, dateKey?: string) => void;
@@ -71,6 +75,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   const [editingNoteText, setEditingNoteText] = useState('');
 
   const [rescheduleOpen, setRescheduleOpen] = useState(false);
+  const [deadlineOpen, setDeadlineOpen] = useState(false);
   const [catMenuOpen, setCatMenuOpen] = useState(false);
 
   const editInputRef = useRef<HTMLInputElement>(null);
@@ -89,16 +94,17 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   }, [editing, item.title]);
 
   useEffect(() => {
-    if (!rescheduleOpen && !catMenuOpen) return;
+    if (!rescheduleOpen && !deadlineOpen && !catMenuOpen) return;
     const handleOutside = (e: MouseEvent) => {
       if (actionMenuRef.current && !actionMenuRef.current.contains(e.target as Node)) {
         setRescheduleOpen(false);
+        setDeadlineOpen(false);
         setCatMenuOpen(false);
       }
     };
     document.addEventListener('mousedown', handleOutside);
     return () => document.removeEventListener('mousedown', handleOutside);
-  }, [rescheduleOpen, catMenuOpen]);
+  }, [rescheduleOpen, deadlineOpen, catMenuOpen]);
 
   const sortedNotes = useMemo(() => {
     const list = item.notes ?? [];
@@ -125,6 +131,10 @@ export const TaskItem: React.FC<TaskItemProps> = ({
   const completedTime = formatTimeFromISO(item.completedAt);
   const category = item.categoryId ? categoryMap.get(item.categoryId) : undefined;
   const latestNote = sortedNotes.length > 0 ? sortedNotes[sortedNotes.length - 1] : null;
+  const deadlineInfo =
+    item.deadlineDate && !isCompletedOnOrBeforeView
+      ? getDeadlineInfo(item.deadlineDate, viewDate)
+      : null;
 
   const saveEdit = () => {
     const trimmed = editTitle.trim();
@@ -157,29 +167,41 @@ export const TaskItem: React.FC<TaskItemProps> = ({
 
   const hasMetaBadges =
     Boolean(category) ||
+    Boolean(deadlineInfo) ||
     (variant === 'overdue' && delayDays > 0) ||
     completedLater ||
     (variant === 'completed' &&
-      (delayDays > 0 || Boolean(completedTime) || item.completedDate !== viewDate)) ||
+      (delayDays > 0 ||
+        Boolean(item.deadlineDate) ||
+        Boolean(completedTime) ||
+        item.completedDate !== viewDate)) ||
     sortedNotes.length > 0;
 
   return (
     <div
       className={`task-item is-${variant} ${isCompletedOnOrBeforeView ? 'is-completed' : ''} ${
-        rescheduleOpen || catMenuOpen ? 'has-open-menu' : ''
+        rescheduleOpen || deadlineOpen || catMenuOpen ? 'has-open-menu' : ''
       } ${timelineOpen ? 'is-expanded' : ''}`}
     >
       <div className="task-item-main">
       <button
         type="button"
         className={`task-checkbox ${isCompletedOnOrBeforeView ? 'is-checked' : ''} ${
-          variant === 'overdue'
-            ? isSevereDelay
+          deadlineInfo
+            ? deadlineInfo.urgency === 'urgent'
               ? 'is-ring-red'
-              : 'is-ring-amber'
-            : item.flagged
-              ? 'is-ring-amber'
-              : ''
+              : deadlineInfo.urgency === 'soon'
+                ? 'is-ring-amber'
+                : item.flagged
+                  ? 'is-ring-amber'
+                  : ''
+            : variant === 'overdue'
+              ? isSevereDelay
+                ? 'is-ring-red'
+                : 'is-ring-amber'
+              : item.flagged
+                ? 'is-ring-amber'
+                : ''
         }`}
         onClick={() => onToggleComplete(item.id)}
         aria-label={
@@ -236,7 +258,19 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                   </span>
                 )}
 
-                {variant === 'overdue' && delayDays > 0 && (
+                {/* Deadline countdown replaces elapsed-delay badge when a deadline is set */}
+                {deadlineInfo && item.deadlineDate && (
+                  <span
+                    className={`deadline-badge is-${deadlineInfo.urgency}`}
+                    title={`Son tarih: ${formatFullDate(item.deadlineDate)} (${deadlineInfo.label}) · Eklenme: ${formatFullDate(item.scheduledDate)}`}
+                  >
+                    <Hourglass size={10} strokeWidth={2.4} />
+                    <span>{deadlineInfo.label}</span>
+                    <span className="delay-origin">· {formatShortDayMonth(item.deadlineDate)}</span>
+                  </span>
+                )}
+
+                {!deadlineInfo && variant === 'overdue' && delayDays > 0 && (
                   <span
                     className={`delay-badge ${isSevereDelay ? 'is-severe' : 'is-mild'}`}
                     title={`${formatFullDate(item.scheduledDate)} tarihinden beri listede (${delayDays} gün gecikti)`}
@@ -258,7 +292,16 @@ export const TaskItem: React.FC<TaskItemProps> = ({
                   </button>
                 )}
 
-                {variant === 'completed' && delayDays > 0 && (
+                {variant === 'completed' && item.deadlineDate && (
+                  <span
+                    className="meta-pill is-subtle"
+                    title={`Son tarih: ${formatFullDate(item.deadlineDate)}`}
+                  >
+                    Son: {formatShortDayMonth(item.deadlineDate)}
+                  </span>
+                )}
+
+                {variant === 'completed' && !item.deadlineDate && delayDays > 0 && (
                   <span
                     className="meta-pill is-subtle"
                     title={`${formatFullDate(item.scheduledDate)} tarihinde eklendi, ${delayDays} gün sonra tamamlandı`}
@@ -351,6 +394,7 @@ export const TaskItem: React.FC<TaskItemProps> = ({
               onClick={() => {
                 setCatMenuOpen((v) => !v);
                 setRescheduleOpen(false);
+                setDeadlineOpen(false);
               }}
               title="Kategori seç"
               aria-label="Kategori"
@@ -393,9 +437,110 @@ export const TaskItem: React.FC<TaskItemProps> = ({
           <div className="reschedule-wrap">
             <button
               type="button"
+              className={`row-action-btn ${item.deadlineDate ? 'is-deadline-active' : ''}`}
+              onClick={() => {
+                setDeadlineOpen((v) => !v);
+                setRescheduleOpen(false);
+                setCatMenuOpen(false);
+              }}
+              title={
+                item.deadlineDate
+                  ? `Son tarih: ${formatShortDayMonth(item.deadlineDate)} (değiştir)`
+                  : 'Son tarih (Deadline) ekle'
+              }
+              aria-label="Deadline belirle"
+            >
+              <Hourglass size={12.5} strokeWidth={2} />
+            </button>
+
+            {deadlineOpen && (
+              <div className="mini-dropdown align-right">
+                <button
+                  type="button"
+                  className={`dropdown-item ${item.deadlineDate === todayKey ? 'is-active' : ''}`}
+                  onClick={() => {
+                    onUpdate(item.id, { deadlineDate: todayKey });
+                    setDeadlineOpen(false);
+                  }}
+                >
+                  <span>Bugün</span>
+                  <span className="dropdown-meta">{formatShortDayMonth(todayKey)}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`dropdown-item ${item.deadlineDate === tomorrowKey ? 'is-active' : ''}`}
+                  onClick={() => {
+                    onUpdate(item.id, { deadlineDate: tomorrowKey });
+                    setDeadlineOpen(false);
+                  }}
+                >
+                  <span>Yarın</span>
+                  <span className="dropdown-meta">{formatShortDayMonth(tomorrowKey)}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`dropdown-item ${item.deadlineDate === addDays(todayKey, 3) ? 'is-active' : ''}`}
+                  onClick={() => {
+                    onUpdate(item.id, { deadlineDate: addDays(todayKey, 3) });
+                    setDeadlineOpen(false);
+                  }}
+                >
+                  <span>3 gün sonra</span>
+                  <span className="dropdown-meta">{formatShortDayMonth(addDays(todayKey, 3))}</span>
+                </button>
+                <button
+                  type="button"
+                  className={`dropdown-item ${item.deadlineDate === addDays(todayKey, 7) ? 'is-active' : ''}`}
+                  onClick={() => {
+                    onUpdate(item.id, { deadlineDate: addDays(todayKey, 7) });
+                    setDeadlineOpen(false);
+                  }}
+                >
+                  <span>1 hafta sonra</span>
+                  <span className="dropdown-meta">{formatShortDayMonth(addDays(todayKey, 7))}</span>
+                </button>
+                <div className="dropdown-divider" />
+                <label className="dropdown-date-picker">
+                  <span>Son gün...</span>
+                  <input
+                    type="date"
+                    value={item.deadlineDate ?? todayKey}
+                    onChange={(e) => {
+                      if (e.target.value) {
+                        onUpdate(item.id, { deadlineDate: e.target.value });
+                        setDeadlineOpen(false);
+                      }
+                    }}
+                  />
+                </label>
+                {item.deadlineDate && (
+                  <>
+                    <div className="dropdown-divider" />
+                    <button
+                      type="button"
+                      className="dropdown-item is-danger-text"
+                      onClick={() => {
+                        onUpdate(item.id, { deadlineDate: null });
+                        setDeadlineOpen(false);
+                      }}
+                    >
+                      <span className="dropdown-icon-label">
+                        <X size={12} /> Deadline kaldır
+                      </span>
+                    </button>
+                  </>
+                )}
+              </div>
+            )}
+          </div>
+
+          <div className="reschedule-wrap">
+            <button
+              type="button"
               className="row-action-btn"
               onClick={() => {
                 setRescheduleOpen((v) => !v);
+                setDeadlineOpen(false);
                 setCatMenuOpen(false);
               }}
               title="Tarihi değiştir / Ertele"
